@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import SculptureScene from "./SculptureScene";
 import type { ArtworkState, FormId, MaterialId, View } from "./types";
@@ -57,7 +57,7 @@ const DEFAULT_ART: ArtworkState = {
   material: "Iridescent pearl",
   roughness: 18,
   reflectivity: 92,
-  transparency: 72,
+  transparency: 28,
   iridescence: 88,
   colors: ["#9D8ED0", "#75A5C9", "#D783A4"],
   paletteName: "Lavender Noise",
@@ -148,7 +148,7 @@ function Landing({
   onEnter: () => void;
 }) {
   return (
-    <motion.main className="landing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.main className="landing" initial={false} animate={{ opacity: 1 }}>
       <div className="landing-art">
         <SculptureScene state={art} />
       </div>
@@ -236,7 +236,7 @@ function Studio(props: StudioProps) {
   );
 
   return (
-    <motion.main className={`studio ${panelOpen ? "" : "panel-is-collapsed"}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.main className={`studio ${panelOpen ? "" : "panel-is-collapsed"}`} initial={false} animate={{ opacity: 1 }}>
       <section className="studio-canvas">
         <SculptureScene state={art} className="studio-art" onReady={props.onReady} />
         <div className="studio-caption">
@@ -452,7 +452,7 @@ function Gallery({
   }, []);
 
   return (
-    <motion.main className="gallery-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.main className="gallery-page" initial={false} animate={{ opacity: 1 }}>
       <header className="page-heading">
         <span>Selected Signals / 2026</span>
         <h1>Feeling, held<br />in form.</h1>
@@ -489,7 +489,7 @@ function Gallery({
 
 function About() {
   return (
-    <motion.main className="about-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.main className="about-page" initial={false} animate={{ opacity: 1 }}>
       <div className="about-index">SOFT / 01</div>
       <h1>Give feeling<br />a form.</h1>
       <div className="about-copy">
@@ -516,6 +516,10 @@ export default function App() {
   });
   const sceneRef = useRef<THREE.Scene | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const handleSceneReady = useCallback((scene: THREE.Scene, renderer: THREE.WebGLRenderer) => {
+    sceneRef.current = scene;
+    rendererRef.current = renderer;
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -707,34 +711,26 @@ export default function App() {
           </nav>
         </header>
       )}
-      <AnimatePresence mode="wait">
-        {view === "landing" && (
-          <Landing key="landing" art={art} onEnter={() => setView("studio")} />
-        )}
-        {view === "studio" && (
-          <Studio
-            key="studio"
-            art={art}
-            setArt={setArt}
-            commit={commit}
-            undo={undo}
-            redo={redo}
-            canUndo={past.length > 0}
-            canRedo={future.length > 0}
-            onNewSignal={newSignal}
-            onSave={saveArtwork}
-            onExport={exportArtwork}
-            onShare={share}
-            onMood={interpretMood}
-            onReady={(scene, renderer) => {
-              sceneRef.current = scene;
-              rendererRef.current = renderer;
-            }}
-          />
-        )}
-        {view === "gallery" && <Gallery key="gallery" onOpen={openSaved} saved={saved} />}
-        {view === "about" && <About key="about" />}
-      </AnimatePresence>
+      {view === "landing" && <Landing art={art} onEnter={() => setView("studio")} />}
+      {view === "studio" && (
+        <Studio
+          art={art}
+          setArt={setArt}
+          commit={commit}
+          undo={undo}
+          redo={redo}
+          canUndo={past.length > 0}
+          canRedo={future.length > 0}
+          onNewSignal={newSignal}
+          onSave={saveArtwork}
+          onExport={exportArtwork}
+          onShare={share}
+          onMood={interpretMood}
+          onReady={handleSceneReady}
+        />
+      )}
+      {view === "gallery" && <Gallery onOpen={openSaved} saved={saved} />}
+      {view === "about" && <About />}
     </div>
   );
 }
