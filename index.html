@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d14">
+    <meta name="description" content="A generative field observatory. Explore seeded nebulae, orbital paths, and simulated spacetime in your browser.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23090d14' stroke='%237de6e1'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%237de6e1'/%3E%3Cellipse cx='20' cy='20' rx='13' ry='6' fill='none' stroke='%237de6e1' transform='rotate(-28 20 20)'/%3E%3C/svg%3E">
+    <title>Soft Signals — Deep Field Observatory</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Soft Signals observatory home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M16 3v26M3 16h26M6.8 6.8l18.4 18.4m0-18.4L6.8 25.2" stroke="currentColor" stroke-width="1.25"/><circle cx="16" cy="16" r="3.5" fill="currentColor"/></svg>
+          </span>
+          <span class="brand-copy"><strong>soft signals</strong><span>Deep field observatory</span></span>
+        </a>
+        <div class="topbar-right">
+          <span class="saved-state"><span class="status-dot"></span><span id="save-status">Saved on this device</span></span>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <button class="button button-quiet help-button" id="help-button" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.4"/><path d="M8.2 7.6a1.9 1.9 0 1 1 3.2 1.4c-.8.7-1.4 1-1.4 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="14" r=".7" fill="currentColor"/></svg>
+            <span>Guide</span><kbd>?</kbd>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="intro-row" aria-labelledby="page-title">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> Instrument 01 &nbsp;·&nbsp; Local field simulation</div>
+            <h1 id="page-title">Trace the shape of <em>the unseen.</em></h1>
+            <p class="intro-copy">Map invisible forces through seeded noise, orbital motion, and warped spacetime.</p>
+          </div>
+          <div class="intro-meta">
+            <span class="meta-label">ACTIVE OBSERVATION</span>
+            <span class="meta-value" id="study-name">Emission nebula / 01</span>
+          </div>
+        </section>
+
+        <section class="studio-layout" aria-label="Generative art studio">
+          <div class="canvas-column">
+            <section class="canvas-card" aria-label="Generative field simulation">
+              <div class="canvas-toolbar">
+                <div class="canvas-toolbar-left">
+                  <span class="live-indicator" aria-hidden="true"><span></span></span>
+                  <span class="canvas-label">LIVE FIELD MAP</span>
+                  <span class="toolbar-separator" aria-hidden="true"></span>
+                  <span class="seed-label">SEED <span id="seed-value">000000</span></span>
+                </div>
+                <div class="canvas-toolbar-right">
+                  <label class="sr-only" for="mode-select">Artwork mode</label>
+                  <select id="mode-select" class="mode-select">
+                    <option value="flow">Nebula dynamics</option>
+                    <option value="orbit">Orbital mechanics</option>
+                    <option value="contour">Spacetime contours</option>
+                  </select>
+                  <button class="icon-button canvas-action" id="pause-button" type="button" aria-label="Pause animation" title="Pause animation (Space)">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 4.5v11m6-11v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                  <button class="icon-button canvas-action" id="fullscreen-button" type="button" aria-label="Enter fullscreen" title="Enter fullscreen">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3.5H3.5V7M13 3.5h3.5V7M16.5 13v3.5H13M7 16.5H3.5V13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="canvas-stage" id="canvas-stage">
+                <canvas id="art-canvas" aria-label="Animated scientific visualization of a simulated space field. Move the pointer across the field to perturb it."></canvas>
+                <div class="canvas-vignette" aria-hidden="true"></div>
+                <div class="canvas-grid" aria-hidden="true"></div>
+                <div class="simulation-telemetry" aria-hidden="true">
+                  <span><small>SIM TIME</small><strong id="sim-time">T+ 000.0 s</strong></span>
+                  <span><small id="field-label">FIELD GRID</small><strong id="field-resolution">-- × --</strong></span>
+                </div>
+                <div class="canvas-reticle" aria-hidden="true"><i></i><b></b></div>
+                <div class="canvas-caption">
+                  <span class="caption-mark" aria-hidden="true">✳</span>
+                  <span>Move to perturb the field</span>
+                </div>
+                <div class="canvas-state" id="canvas-state" aria-live="polite">
+                  <span class="state-icon" id="state-icon" aria-hidden="true">Ⅱ</span>
+                  <span id="state-label">Paused</span>
+                </div>
+                <div class="canvas-loading" id="canvas-loading" hidden>Preparing your canvas…</div>
+              </div>
+              <div class="canvas-footer">
+                <div class="canvas-footer-left">
+                  <span class="resolution-indicator" aria-hidden="true"></span>
+                  <span id="canvas-dimensions">Ready to explore</span>
+                </div>
+                <div class="canvas-footer-right">
+                  <button class="button button-quiet canvas-text-action" id="randomize-button" type="button" title="Create a new variation (R)">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15.8 7.2A6.2 6.2 0 0 0 5 5.3L3.8 6.5m0 0V3.8m0 2.7h2.7M4.2 12.8A6.2 6.2 0 0 0 15 14.7l1.2-1.2m0 0v2.7m0-2.7h-2.7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>New variation</span><kbd>R</kbd>
+                  </button>
+                  <button class="button button-primary" id="export-button" type="button" title="Save artwork as PNG (S)">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.5v8m0 0 3-3m-3 3-3-3M4.5 13v3.5h11V13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Export PNG</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+            <div class="under-canvas">
+              <span><span class="key-hint">SPACE</span> to pause <span class="hint-divider">·</span> <span class="key-hint">R</span> to remix <span class="hint-divider">·</span> <span class="key-hint">S</span> to save</span>
+              <button class="text-button" id="share-button" type="button">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 10.8 12.7 8m-5.2 3.2a2 2 0 1 1-1.1-1.8m1.1 1.8a2 2 0 1 0 0 0Zm5.2-2.8a2 2 0 1 1 1.1-1.8 2 2 0 0 1-1.1 1.8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="6.1" cy="12.2" r="1.3" stroke="currentColor" stroke-width="1.3"/><circle cx="13.9" cy="6.2" r="1.3" stroke="currentColor" stroke-width="1.3"/></svg>
+                <span>Share this study</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="inspector" aria-label="Artwork settings">
+            <div class="inspector-heading">
+              <div><span class="panel-kicker">MISSION CONTROL</span><h2>Field parameters</h2></div>
+              <button class="icon-button reset-button" id="reset-button" type="button" aria-label="Reset settings" title="Reset settings">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.3 7.4A6.2 6.2 0 0 1 15.1 5l1 .9M16.1 5.9V3.3m0 2.6h-2.6m2.3 4.7A6.2 6.2 0 0 1 5 13l-1-.9m0 0v2.6m0-2.6h2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+
+            <section class="inspector-section preset-section" aria-labelledby="presets-heading">
+              <div class="section-heading"><h3 id="presets-heading">Select a simulation</h3><span class="section-index">01</span></div>
+              <div class="preset-list" role="group" aria-label="Choose a starting preset">
+                <button class="preset-card is-active" data-preset="meadow" type="button" aria-pressed="true">
+                  <span class="preset-art preset-art-nebula" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                  <span class="preset-copy"><strong>Nebula filament</strong><span>Turbulent gas and dust</span></span>
+                  <span class="preset-check" aria-hidden="true">✓</span>
+                </button>
+                <button class="preset-card" data-preset="afterglow" type="button" aria-pressed="false">
+                  <span class="preset-art preset-art-binary" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                  <span class="preset-copy"><strong>Binary system</strong><span>Two bodies, one dance</span></span>
+                  <span class="preset-check" aria-hidden="true">✓</span>
+                </button>
+                <button class="preset-card" data-preset="deepwater" type="button" aria-pressed="false">
+                  <span class="preset-art preset-art-horizon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                  <span class="preset-copy"><strong>Event horizon</strong><span>Curved spacetime contours</span></span>
+                  <span class="preset-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="inspector-section palette-section" aria-labelledby="palette-heading">
+              <div class="section-heading"><h3 id="palette-heading">Spectral filters</h3><span class="section-index">02</span></div>
+              <div class="palette-grid" role="group" aria-label="Choose a color palette">
+                <button class="palette-option is-active" data-palette="moss" type="button" aria-label="Nebula spectrum" aria-pressed="true"><span class="palette-preview palette-moss" aria-hidden="true"></span><span>Nebula</span></button>
+                <button class="palette-option" data-palette="dusk" type="button" aria-label="Pulsar spectrum" aria-pressed="false"><span class="palette-preview palette-dusk" aria-hidden="true"></span><span>Pulsar</span></button>
+                <button class="palette-option" data-palette="tide" type="button" aria-label="Aurora spectrum" aria-pressed="false"><span class="palette-preview palette-tide" aria-hidden="true"></span><span>Aurora</span></button>
+                <button class="palette-option" data-palette="ember" type="button" aria-label="Quasar spectrum" aria-pressed="false"><span class="palette-preview palette-ember" aria-hidden="true"></span><span>Quasar</span></button>
+              </div>
+            </section>
+
+            <section class="inspector-section sliders-section" aria-labelledby="motion-heading">
+              <div class="section-heading"><h3 id="motion-heading">Motion &amp; detail</h3><span class="section-index">03</span></div>
+              <label class="slider-control" for="density">
+                <span class="slider-topline"><span>Particle density</span><output id="density-output" for="density">1,000</output></span>
+                <input id="density" type="range" min="300" max="2200" step="100" value="1000">
+                <span class="slider-ends"><span>Airy</span><span>Dense</span></span>
+              </label>
+              <label class="slider-control" for="speed">
+                <span class="slider-topline"><span>Drift speed</span><output id="speed-output" for="speed">0.7×</output></span>
+                <input id="speed" type="range" min="2" max="16" step="1" value="7">
+                <span class="slider-ends"><span>Still</span><span>Quick</span></span>
+              </label>
+              <label class="slider-control" for="scale">
+                <span class="slider-topline"><span>Field scale</span><output id="scale-output" for="scale">1.0×</output></span>
+                <input id="scale" type="range" min="5" max="20" step="1" value="10">
+                <span class="slider-ends"><span>Wide</span><span>Fine</span></span>
+              </label>
+              <label class="slider-control" for="trail">
+                <span class="slider-topline"><span>Trail persistence</span><output id="trail-output" for="trail">12</output></span>
+                <input id="trail" type="range" min="2" max="18" step="1" value="12">
+                <span class="slider-ends"><span>Short</span><span>Long</span></span>
+              </label>
+            </section>
+
+            <div class="inspector-bottom">
+              <div class="motion-toggle-copy"><span class="toggle-title">Local perturbation</span><span class="toggle-description">Let your cursor distort the field</span></div>
+              <label class="switch" aria-label="Local pointer perturbation">
+                <input id="pointer-toggle" type="checkbox" checked>
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+            <div class="keyboard-note"><span class="note-icon" aria-hidden="true">⌘</span><span>Made for wandering.<br>No wrong turns here.</span><span class="note-sparkle" aria-hidden="true">✳</span></div>
+          </aside>
+        </section>
+
+        <footer class="page-footer">
+          <span>SOFT SIGNALS <span class="footer-divider">/</span> DEEP FIELD OBSERVATORY</span>
+          <span>Procedural models · not observational data <span class="footer-heart">✳</span></span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+      <form method="dialog" class="dialog-shell">
+        <div class="dialog-header">
+          <div><span class="panel-kicker">OBSERVATORY GUIDE</span><h2 id="help-title">Read the field.</h2></div>
+          <button class="icon-button" aria-label="Close guide" value="close"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+        </div>
+        <p class="dialog-intro">Soft Signals is a local generative observatory. These stylized models are not astronomical observations or physical predictions; every field is simulated in your browser.</p>
+        <div class="guide-list">
+          <div><span class="guide-number">01</span><p><strong>Choose a model.</strong><br>Explore a curl-noise nebula, a binary orbit, or simulated spacetime contours.</p></div>
+          <div><span class="guide-number">02</span><p><strong>Perturb the field.</strong><br>Move your pointer through the map and watch local trajectories respond.</p></div>
+          <div><span class="guide-number">03</span><p><strong>Record an observation.</strong><br>Export a PNG, or share the seed and parameters as a reproducible link.</p></div>
+        </div>
+        <div class="shortcut-list"><span><kbd>SPACE</kbd> Pause / play</span><span><kbd>R</kbd> New variation</span><span><kbd>S</kbd> Export PNG</span><span><kbd>?</kbd> Open this guide</span></div>
+        <button class="button button-primary dialog-done" value="close">Back to the canvas <span aria-hidden="true">↗</span></button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <noscript><p class="noscript-message">Soft Signals needs JavaScript to draw its canvas. Please enable JavaScript and reload.</p></noscript>
+  </body>
+</html>
