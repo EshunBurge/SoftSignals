@@ -651,7 +651,8 @@ button { color: inherit; }
     min-height: 580px;
     display: block;
   }
-  .studio-canvas { height: 100%; border: 0; }
+  .studio-canvas { height: calc(100% - min(52vh, 430px)); border: 0; }
+  .studio.panel-is-collapsed .studio-canvas { height: calc(100% - 54px); }
   .studio-caption { bottom: 96px; left: 16px; }
   .studio-tools { top: 10px; left: 10px; }
   .new-signal { right: 12px; bottom: 78px; width: 132px; height: 43px; }
