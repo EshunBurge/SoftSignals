@@ -209,10 +209,14 @@ function createGeometry(form: FormId, state: ArtworkState) {
 function Sculpture({ state }: { state: ArtworkState }) {
   const group = useRef<THREE.Group>(null);
   const pressed = useRef(false);
-  const geometry = useMemo(
-    () => createGeometry(state.form, state),
-    [state.form, state.seed, state.complexity, state.distortion, state.smoothness, state.thickness, state.twist, state.symmetry, state.frequency, state.scale]
-  );
+  const geometry = useMemo(() => {
+    const result = createGeometry(state.form, state);
+    result.computeBoundingSphere();
+    const radius = Math.max(result.boundingSphere?.radius ?? 1, 0.0001);
+    const targetRadius = 0.42 + state.scale * 0.0056;
+    result.scale(targetRadius / radius, targetRadius / radius, targetRadius / radius);
+    return result;
+  }, [state.form, state.seed, state.complexity, state.distortion, state.smoothness, state.thickness, state.twist, state.symmetry, state.frequency, state.scale]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -330,8 +334,8 @@ function Sculpture({ state }: { state: ArtworkState }) {
     emissiveIntensity: 0.055 + state.iridescence * 0.00018,
     roughness: THREE.MathUtils.clamp((presetMaterial.roughness * 0.72 + state.roughness * 0.0028), 0.04, 1),
     metalness: THREE.MathUtils.clamp((presetMaterial.metalness * 0.75 + state.reflectivity * 0.0025), 0, 1),
-    transparent: state.transparency < 100,
-    opacity: THREE.MathUtils.clamp(presetMaterial.opacity * (0.58 + state.transparency * 0.0042), 0.18, 1),
+    transparent: state.transparency > 0 || presetMaterial.opacity < 1,
+    opacity: THREE.MathUtils.clamp(presetMaterial.opacity * (1 - state.transparency * 0.005), 0.18, 1),
     iridescence: state.iridescence * 0.01,
     iridescenceIOR: 1.45,
     clearcoat: presetMaterial.clearcoat,
@@ -410,7 +414,7 @@ function Sculpture({ state }: { state: ArtworkState }) {
             {...materialProps}
             color={state.colors[2]}
             emissive={state.colors[0]}
-            opacity={0.18 + state.transparency * 0.0022}
+            opacity={0.12 + (100 - state.transparency) * 0.001}
             side={THREE.DoubleSide}
             wireframe={false}
           />
@@ -420,7 +424,7 @@ function Sculpture({ state }: { state: ArtworkState }) {
             {...materialProps}
             color={state.colors[1]}
             emissive={state.colors[2]}
-            opacity={0.24 + state.transparency * 0.0018}
+            opacity={0.16 + (100 - state.transparency) * 0.0012}
             side={THREE.DoubleSide}
           />
         </mesh>
@@ -439,7 +443,7 @@ function Sculpture({ state }: { state: ArtworkState }) {
         />
       </mesh>
       <mesh geometry={geometry} scale={1.012} position={[0, 0, -0.015]}>
-        <meshBasicMaterial color={state.colors[1]} wireframe transparent opacity={0.025 + state.distortion * 0.001} />
+        <meshBasicMaterial color={state.colors[1]} wireframe transparent opacity={0.012 + state.distortion * 0.00012} />
       </mesh>
     </group>
   );
@@ -452,26 +456,28 @@ function SceneContent({
   state: ArtworkState;
   onReady: (scene: THREE.Scene, renderer: THREE.WebGLRenderer) => void;
 }) {
-  const { scene, gl } = useThree();
+  const { scene, gl, camera, invalidate } = useThree();
 
   useEffect(() => {
     scene.background = new THREE.Color(state.background);
     gl.setClearColor(state.background, 1);
+    gl.render(scene, camera);
+    invalidate();
     onReady(scene, gl);
-  }, [scene, gl, state.background, onReady]);
+  }, [scene, gl, camera, invalidate, state.background, onReady]);
 
   return (
     <>
-      <ambientLight intensity={0.9 * state.lightIntensity} />
+      <ambientLight intensity={0.9 * state.lightIntensity * 0.01} />
       <directionalLight
         castShadow
         position={[Math.cos(state.lightDirection) * 5, 4, Math.sin(state.lightDirection) * 5]}
-        intensity={2.4 * state.lightIntensity}
+        intensity={2.4 * state.lightIntensity * 0.01}
         color={state.colors[1]}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[-4, -2, 3]} intensity={1.4} color={state.colors[2]} />
+      <pointLight position={[-4, -2, 3]} intensity={1.4 * state.lightIntensity * 0.01} color={state.colors[2]} />
       <Sculpture state={state} />
       <ContactShadows position={[0, -2.05, 0]} opacity={0.28 - state.shadowSoftness * 0.001} scale={7} blur={2.4} far={4} />
       <OrbitControls enablePan={false} minDistance={3.2} maxDistance={7.5} rotateSpeed={0.55} zoomSpeed={0.6} />
