@@ -1,3 +1,3 @@
 # Soft Signals
 
-eshunburge.github.io/SoftSignals/
+https://eshunburge.github.io/SoftSignals/
